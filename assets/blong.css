@@ -349,3 +349,10 @@ body.ai-on .preview-badge { display: none; }
 .ep > em span, .ep > b span { position: static; inset: auto; display: inline; }
 .tips li { flex-wrap: nowrap; }
 .tips li:has(button) { flex-wrap: wrap; }
+
+.to-admin { position: fixed; z-index: 85; left: 12px; bottom: 10px; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800; color: var(--soft); background: rgba(11,18,20,.85); border: 1px solid var(--line); transition: .2s; }
+.to-admin:hover { color: #fff; border-color: var(--teal); }
+.to-admin svg.lucide { width: 14px; height: 14px; }
+body.ai-on .to-admin, .app.open ~ .to-admin { opacity: 0; pointer-events: none; }
+.adm .to-admin { left: auto; right: 190px; }
+@media (max-width: 899px) { .to-admin { bottom: 12px; height: 26px; } .adm .to-admin { right: 12px; } }
