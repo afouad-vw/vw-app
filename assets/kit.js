@@ -143,5 +143,5 @@ window.BL = (() => {
 
   return { A, C, T, NAMES, ME, PEOPLE, VW, by, COURSES, NEWS, REPORTS, SHOWS, ARTICLES, COMMUNITIES, DISCUSSIONS, ROOMS, HALLS, OFFICES, ITEMS,
     ic, esc, go, money, stars, av, ini, cc, li, steps, okForm, aiTag, aiCard, genBtn, tabs, pane, chips, stats, bars, spark, prog, table, ok, slots, pick, sample,
-    P: {}, GEN: {}, BOT: {} };
+    P: {}, AP: {}, GEN: {}, BOT: {} };
 })();

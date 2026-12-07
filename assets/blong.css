@@ -347,3 +347,5 @@ body.ai-on .preview-badge { display: none; }
 @media (max-width: 899px) { .ai-fab { display: none; } }
 .ep > b, .ep > em { position: static; }
 .ep > em span, .ep > b span { position: static; inset: auto; display: inline; }
+.tips li { flex-wrap: nowrap; }
+.tips li:has(button) { flex-wrap: wrap; }

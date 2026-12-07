@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLong Admin</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#081012">
+<link rel="stylesheet" href="assets/common.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/blong.css">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body class="adm">
+<div class="signin" id="signin">
+  <div class="si-bg"><img src="assets/buildings/digital.webp" alt=""></div>
+  <form class="si-card" id="siForm">
+    <div class="bl-logo"><span class="mark"><i></i></span><span class="wmk">BL<em>o</em>ng</span><span class="adm-chip">Admin</span></div>
+    <h1>Sign in to the admin console</h1>
+    <p class="muted">For the ecosystem's operating team. Members sign in on the member app.</p>
+    <label>Username<input value="hala.mostafa" autocomplete="username" aria-label="Username"></label>
+    <label>Password<input type="password" value="prototype-only" autocomplete="current-password" aria-label="Password"></label>
+    <button class="b b-t b-lg" type="submit">Sign in</button>
+    <p class="sample">Prototype: any values work. Real sign-in adds a security check, lockout and an email alert for every sign-in.</p>
+  </form>
+</div>
+
+<div class="ad" id="ad">
+  <aside class="side" id="side">
+    <div class="side-h"><a class="bl-logo" href="#a=overview"><span class="mark"><i></i></span><span class="wmk">BL<em>o</em>ng</span></a><span class="adm-chip">Admin</span></div>
+    <nav id="nav" aria-label="Admin"></nav>
+    <div class="side-f"><span class="av" style="--ac:#29be9c;width:34px;height:34px;font-size:12px">HM</span><div><b>Hala Mostafa</b><small>Ecosystem director</small></div><button class="p-x sm" type="button" data-act="signout" aria-label="Sign out"><i data-lucide="log-out"></i></button></div>
+  </aside>
+  <div class="side-shade" id="sideShade"></div>
+  <div class="main">
+    <header class="atop">
+      <button class="ib menu" type="button" id="menuBtn" aria-label="Menu"><i data-lucide="menu"></i></button>
+      <button class="cmd" type="button" data-ai-open><i data-lucide="search"></i><span>Search or ask the copilot…</span><kbd>Ctrl K</kbd></button>
+      <div class="tr">
+        <button class="ib ib-ai" type="button" data-ai-open data-tip="Copilot" aria-label="Copilot"><i data-lucide="sparkles"></i></button>
+        <button class="ib" type="button" data-go="approvals" data-tip="Approvals" aria-label="Approvals, 9 waiting"><i data-lucide="inbox"></i><span class="badge">9</span></button>
+        <button class="ib" type="button" data-toast="3 alerts: 2 overdue invoices, 1 agent needs approval" data-tip="Alerts" aria-label="Alerts"><i data-lucide="bell"></i><span class="badge">3</span></button>
+      </div>
+    </header>
+    <main class="page" id="page"></main>
+  </div>
+</div>
+
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Editor" hidden>
+  <div class="dr-h"><b id="drTitle">Edit</b><button class="p-x" type="button" id="drClose" aria-label="Close"><i data-lucide="x"></i></button></div>
+  <div class="dr-b" id="drBody"></div>
+</div>
+
+<aside class="ai" id="ai" role="dialog" aria-modal="false" aria-label="Copilot" hidden>
+  <div class="ai-h">
+    <span class="ai-orb" aria-hidden="true"></span>
+    <div><b>Copilot</b><small id="aiCtx">Ask about the ecosystem, or tell me what to do</small></div>
+    <button type="button" class="p-x" id="aiNew" aria-label="New chat" title="New chat"><i data-lucide="square-pen"></i></button>
+    <button type="button" class="p-x" id="aiClose" aria-label="Close copilot"><i data-lucide="x"></i></button>
+  </div>
+  <div class="ai-b" id="aiBody"></div>
+  <form class="ai-f" id="aiForm" autocomplete="off">
+    <input id="aiInput" placeholder="e.g. What needs my attention today?" aria-label="Message the copilot">
+    <button type="submit" class="ai-send" aria-label="Send"><i data-lucide="arrow-up"></i></button>
+  </form>
+</aside>
+<div class="toast" id="toast" role="status"></div>
+<div class="preview-badge">Prototype · sample content</div>
+<script src="assets/vendor/lucide.min.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/admin-pages.js"></script>
+<script src="assets/admin-pages2.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>
