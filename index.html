@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLong · Digital Experience</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#081012">
+<link rel="preload" as="image" href="assets/home-wide.webp" media="(min-aspect-ratio: 1/1)">
+<link rel="preload" as="image" href="assets/home-tall.webp" media="(max-aspect-ratio: 1/1)">
+<link rel="stylesheet" href="assets/common.css">
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/blong.css">
+</head>
+<body>
+<div class="app" id="app">
+  <div class="bg" aria-hidden="true"><span class="glow" id="glow"></span><span class="grain"></span></div>
+
+  <header class="top">
+    <button class="logo bl-logo" type="button" data-slide="home" aria-label="BLong home"><span class="mark" aria-hidden="true"><i></i></span><span class="wmk">BL<em>o</em>ng</span></button>
+    <nav class="pager" id="pager" aria-label="Pillars"></nav>
+    <div class="tr">
+      <button class="ib ib-ai" type="button" data-ai-open data-tip="Ask BLong" aria-label="Ask BLong, the AI assistant"><i data-lucide="sparkles"></i></button>
+      <button class="ib" type="button" data-go="updates" data-tip="Updates" aria-label="Updates"><i data-lucide="layout-dashboard"></i></button>
+      <button class="ib" type="button" data-go="notifications" data-tip="Notifications" aria-label="Notifications, 3 unread"><i data-lucide="bell"></i><span class="badge" id="badge">3</span></button>
+      <button class="ib" type="button" data-go="messages" data-tip="Messages" aria-label="Messages"><i data-lucide="message-square"></i></button>
+      <button class="me-btn" type="button" data-slide="me" aria-label="My space">NH</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <div class="track" id="track"></div>
+    <button class="nav-arrow prev" type="button" id="prev" aria-label="Previous pillar"><i data-lucide="chevron-left"></i></button>
+    <button class="nav-arrow next" type="button" id="next" aria-label="Next pillar"><span id="nextName"></span><i data-lucide="chevron-right"></i></button>
+  </main>
+
+  <div class="shade" id="shade"></div>
+  <div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle">
+    <div class="p-h">
+      <span id="pLead"></span>
+      <span class="crumb" id="crumb"></span>
+      <button class="p-ai" type="button" data-ai-open aria-label="Ask BLong about this page"><i data-lucide="sparkles"></i><span>Ask AI</span></button>
+      <button class="p-x" type="button" id="pClose" aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <div class="p-b" id="pBody"></div>
+  </div>
+
+  <aside class="ai" id="ai" role="dialog" aria-modal="false" aria-label="Ask BLong" hidden>
+    <div class="ai-h">
+      <span class="ai-orb" aria-hidden="true"></span>
+      <div><b>Ask BLong</b><small id="aiCtx">Your AI assistant · can answer and take actions</small></div>
+      <button type="button" class="p-x" id="aiNew" aria-label="New chat" title="New chat"><i data-lucide="square-pen"></i></button>
+      <button type="button" class="p-x" id="aiClose" aria-label="Close assistant"><i data-lucide="x"></i></button>
+    </div>
+    <div class="ai-b" id="aiBody"></div>
+    <form class="ai-f" id="aiForm" autocomplete="off">
+      <button type="button" class="ai-mic" data-toast="Voice input: speak in Arabic or English" aria-label="Voice input"><i data-lucide="mic"></i></button>
+      <input id="aiInput" placeholder="Ask anything, or tell me what to do…" aria-label="Message Ask BLong">
+      <button type="submit" class="ai-send" aria-label="Send"><i data-lucide="arrow-up"></i></button>
+    </form>
+  </aside>
+  <button class="ai-fab" type="button" data-ai-open aria-label="Ask BLong"><span class="ai-orb sm" aria-hidden="true"></span><span>Ask BLong</span></button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="preview-badge">Prototype · sample content</div>
+<script src="assets/vendor/lucide.min.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/p-edu.js"></script>
+<script src="assets/p-intel.js"></script>
+<script src="assets/p-media.js"></script>
+<script src="assets/p-support.js"></script>
+<script src="assets/p-capital.js"></script>
+<script src="assets/p-space.js"></script>
+<script src="assets/p-me.js"></script>
+<script src="assets/ai.js"></script>
+<script src="assets/shell.js"></script>
+</body>
+</html>
