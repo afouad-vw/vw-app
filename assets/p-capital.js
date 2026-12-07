@@ -17,9 +17,10 @@
       </div></div>
     </div>
     <aside class="col">${aiCard("Your readiness", `<div class="gauge"><b>68</b><span>/100</span></div><p class="muted">Strong traction and team; valuation support and data room are gaps.</p>${go("capital/readiness", "See full check", "b b-ai")}`)}
-      <div class="card"><h3>Matched investors</h3><p class="muted">24 investors fit Rawaj today. 9 are on the platform.</p><button type="button" class="b" data-toast="Opens QuidQuo with your profile">${ic("external-link")}Open QuidQuo</button></div></aside></div>` });
+      <div class="card"><h3>Matched investors</h3><p class="muted">24 investors fit Rawaj today. 9 are on the platform.</p><button type="button" class="b" data-toast="Opens QuidQuo with your profile">${ic("external-link")}Open QuidQuo</button></div></aside></div>
+    <div class="card"><h3>Included in QuidQuo</h3><div class="list">${li("gauge", "Investor-readiness check", "AI score for your deck, model and metrics, with what to fix first", go("capital/readiness", "Run check"))}${li("folder-lock", "Deal rooms", "Share your data room and see engagement", "")}${li("radar", "Investor matching", "24 investors fit Rawaj today", "")}</div></div>` });
 
-  P["capital/readiness"] = () => ({ space: S, title: "Investor-readiness check", icon: "gauge", sub: "AI reviews your deck, model and metrics against what investors in your stage and sector expect, and tells you what to fix first.", html: `
+  P["capital/readiness"] = () => ({ space: S, title: "Investor-readiness check", icon: "gauge", back: true, sub: "AI reviews your deck, model and metrics against what investors in your stage and sector expect, and tells you what to fix first.", html: `
     <div class="row2"><div class="col">
       <div class="card"><h3>Your materials</h3><div class="list">${li("file", "Rawaj seed deck v4.pdf", "Uploaded 5 Dec", `<span class="st g">Read</span>`)}${li("file-spreadsheet", "Rawaj model 2027.xlsx", "Uploaded 5 Dec", `<span class="st g">Read</span>`)}${li("link", "Metrics from your dashboard", "Connected", `<span class="st g">Live</span>`)}</div>
         <div class="acts">${genBtn("readiness", "Run the check", "#ready")}</div></div>

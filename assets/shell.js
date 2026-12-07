@@ -11,17 +11,17 @@
   const SLIDES = [
     { key: "home", short: "Home" },
     { key: "edu", short: "Education", kick: "01 · Learn and teach", line: "Find the right program, learn with an AI tutor, or teach your own.", word: "LEARN",
-      dock: [["Marketplace", "store", "edu/market"], ["My classroom", "book-open-check", "edu/classroom"], ["Private programs", "building-2", "edu/private"], ["Teach", "presentation", "edu/teach"]] },
+      dock: [["Marketplace", "store", "edu/market"], ["My classroom", "book-open-check", "edu/classroom"], ["Private programs", "building-2", "edu/private"]] },
     { key: "intel", short: "Intelligence", kick: "02 · Know the market", line: "AI-curated market news every morning, reports and research on demand.", word: "INSIGHT",
       dock: [["Market news", "newspaper", "intel/news"], ["Reports", "file-chart-column", "intel/reports"], ["Newsletter", "mail", "intel/newsletter"], ["Custom reports", "file-search", "intel/custom"], ["Share your news", "megaphone", "intel/share"]] },
-    { key: "media", short: "Media", kick: "03 · Shows and stories", line: "Live shows, original and curated, and stories from the ecosystem.", word: "MEDIA",
-      dock: [["Live shows", "radio", "media/shows"], ["Articles", "newspaper", "media/articles"], ["Private shows", "lock", "media/private"], ["Create a show", "clapperboard", "media/create"], ["Write", "pen-line", "media/write"]] },
+    { key: "media", short: "Media", kick: "03 · Shows and stories", line: "Live shows, digital creations and stories from the ecosystem.", word: "MEDIA",
+      dock: [["Live shows", "radio", "media/shows"], ["Digital creations", "monitor-play", "media/digital"], ["Articles", "newspaper", "media/articles"]] },
     { key: "support", short: "Support", kick: "04 · Experts and mentors", line: "Curated experts and mentors, matched to your challenge by AI.", word: "SUPPORT",
       dock: [["Experts & mentors", "users-round", "support/experts"], ["My services", "briefcase", "support/services"], ["Expert studio", "contact", "support/studio"]] },
     { key: "capital", short: "Capital", kick: "05 · Raise and invest", line: "Capital-formation tools, investment news and what members are raising.", word: "CAPITAL",
-      dock: [["QuidQuo access", "img:products/quidquo-mark.svg", "capital/quidquo"], ["Readiness check", "gauge", "capital/readiness"], ["Investment news", "trending-up", "capital/news"], ["Member updates", "rss", "capital/updates"]] },
-    { key: "community", short: "Space & community", kick: "06 · Work, meet, belong", line: "Communities, discussions and people, plus desks, offices, rooms and halls.", word: "COMMUNITY",
-      dock: [["Communities", "users", "com/communities"], ["Discussions", "messages-square", "com/discussions"], ["Networking", "network", "com/network"], ["Coworking", "armchair", "space/cowork"], ["Offices", "door-open", "space/offices"], ["Meeting rooms", "presentation", "space/rooms"], ["Event halls", "party-popper", "space/halls"]] },
+      dock: [["QuidQuo access", "img:products/quidquo-mark.svg", "capital/quidquo"], ["Investment news", "trending-up", "capital/news"], ["Member updates", "rss", "capital/updates"]] },
+    { key: "community", short: "Space & community", kick: "06 · Work, meet, belong", line: "Communities, discussions and people, plus the hub: desks, offices, rooms and halls.", word: "COMMUNITY",
+      dock: [["Communities", "users", "com/communities"], ["Discussions", "messages-square", "com/discussions"], ["Networking", "network", "com/network"], ["The space", "building-2", "space"]] },
     { key: "me", short: "My space", kick: "Welcome back, Nour", line: "Everything you learn, teach, book, host and run, with insights on each.",
       dock: [["Assistant", "sparkles", "!ai", "ai"], ["Overview", "layout-dashboard", "me/overview"], ["Learning", "book-marked", "me/learning", "edu"], ["Services", "briefcase", "me/services", "support"], ["Communities", "users", "me/community", "community"], ["Bookings", "calendar-check", "me/bookings", "community"], ["My media", "clapperboard", "me/media", "media"], ["Payments", "credit-card", "me/payments"], ["Saved", "bookmark", "me/saved"], ["Profile", "sliders-horizontal", "me/profile"], ["Sign out", "log-out", "!signout", "grey"]] },
   ];
@@ -34,7 +34,7 @@
     ["intel", "02", "Intelligence", "News · Reports", "77,87", "20,32", 1.0, 1.0, "r"],
     ["media", "03", "Media & outreach", "Shows · Stories", "21,13", "82,60", 0.75, 1.1, "wd l"],
     ["support", "04", "Support", "Experts · Mentors", "81,89", "78,58", 0.75, 1.0, "wd r"],
-    ["capital", "05", "Capital", "QuidQuo · Deals", "58.3,50", "71,80", 0.9, 0.5, "wl d"],
+    ["capital", "05", "Capital", "QuidQuo · Deals", "58.3,60", "71,74", 0.9, 0.4, "wl l"],
     ["community", "06", "Space & community", "Work · Meet · Belong", "53,54", "21,30", 0.85, 1.75, ""],
     ["ai", "AI", "Digital experience", "Ask BLong", "50,51", "52,55", 0.7, 0.6, "dd co-v"],
   ];
@@ -95,6 +95,16 @@
     Object.assign(pan.style, { width: W + "px", height: H + "px", marginLeft: -W / 2 + "px", marginTop: (fit ? -H / 2 + Math.min(30, (h - H) / 2) : -H / 2) + "px" });
     pan.style.setProperty("--k", Math.max(0.45, Math.min(1, (h - 330) / 560)).toFixed(2));
     $$(".co", pan).forEach((b) => { const k = tall ? 1 : 0; b.style.left = b.dataset.x.split(",")[k] + "%"; b.style.top = b.dataset.y.split(",")[k] + "%"; });
+    // keep every sign close to its building, below the top bar and above the footer text
+    const panTop = h / 2 + parseFloat(pan.style.marginTop), kk = parseFloat(pan.style.getPropertyValue("--k")) || 1;
+    const topLim = $(".top").getBoundingClientRect().bottom + 8, fab = $(".ai-fab").getBoundingClientRect(), footLim = Math.min($(".h-foot").getBoundingClientRect().top, fab.height ? fab.top : innerHeight) - 8;
+    $$(".co", pan).forEach((b) => {
+      const pinY = panTop + (parseFloat(b.style.top) / 100) * H, tag = $(".co-tag", b), tagH = tag.offsetHeight || 36;
+      const drop = b.classList.contains("co-dd") || (tall ? b.classList.contains("co-d") : b.classList.contains("co-wd"));
+      const base = (tall ? parseFloat(b.style.getPropertyValue("--lhm")) : parseFloat(b.style.getPropertyValue("--lhd")) * kk) * 0.72;
+      const room = drop ? footLim - tagH - pinY : pinY - tagH - topLim;
+      b.style.setProperty("--lh", Math.max(10, Math.min(base, room)) + "px");
+    });
   }
 
   function setCur(i) {
@@ -210,7 +220,7 @@
     if (sp !== "home" && sp !== "ai" && idx(sp) !== cur) goSlide(idx(sp), false);
     panel.className = `panel p-${sp}`;
     panel.style.setProperty("--c", C[sp]); panel.style.setProperty("--t", T[sp]);
-    lead.innerHTML = m.detail ? `<button type="button" class="p-back" id="pBack">${ic("arrow-left")}Back</button>` : `<span class="p-chip">${ic(m.icon || "circle")}</span>`;
+    lead.innerHTML = m.detail || m.back ? `<button type="button" class="p-back" id="pBack">${ic("arrow-left")}Back</button>` : `<span class="p-chip">${ic(m.icon || "circle")}</span>`;
     crumb.innerHTML = `${sp !== "home" ? `<button type="button" data-close>${NAMES[sp]}</button>${ic("chevron-right")}` : ""}<b>${m.title}</b>`;
     pBody.innerHTML = `<div class="p-in">${m.detail ? "" : `<div class="p-head"><div><h1 class="p-title" id="pTitle">${m.title}</h1>${m.sub ? `<p class="p-sub">${m.sub}</p>` : ""}</div>${m.actions ? `<div class="acts">${m.actions}</div>` : ""}</div>`}${m.html}</div>`;
     if (m.detail) pBody.querySelector(".p-in").insertAdjacentHTML("afterbegin", `<span id="pTitle" hidden>${m.title}</span>`);
@@ -383,6 +393,7 @@
   addEventListener("resize", () => { sizePan(); if (innerWidth !== lastW) { lastW = innerWidth; track.scrollTo({ left: cur * track.clientWidth }); } morph(); dockArrows(); });
   icons();
   sizePan();
+  document.fonts?.ready.then(sizePan);
   setCur(0);
   morph();
   BL.ai.init();

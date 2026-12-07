@@ -16,14 +16,15 @@
   const stc = { Published: "g", "In review": "a", Draft: "" };
 
   /* ---------------- marketplace */
-  P["edu/market"] = () => ({ space: S, title: "Marketplace", icon: "store", sub: "Programs, masterclasses and courses from curated educators. Book, pay and learn in one place.", html: `
+  P["edu/market"] = () => ({ space: S, title: "Marketplace", icon: "store", sub: "Programs, masterclasses and courses from curated educators. Book, pay and learn in one place.", actions: `${go("edu/teach", `${ic("plus")}Create or list a program`, "b b-c")}${go("edu/teach", `${ic("presentation")}Educator studio`)}`, html: `
     <form class="aisearch" data-gen-submit><span class="ai-orb sm"></span><input name="q" placeholder="Describe what you want to learn, e.g. “an evening course on pricing for my SaaS, under $100”" aria-label="Describe what you want to learn">${genBtn("edu-search", "Search", "#eduAi", "b b-ai")}</form>
     <div id="eduAi" hidden></div>
     ${aiCard("Picked for you", `<div class="picks">${COURSES.filter((c) => c.why).slice(0, 3).map((c) => `<a class="pk" href="#p=edu/course/${c.id}"><img src="${A}${c.img}" alt=""><span><b>${c.title}</b><small>${c.why}</small></span></a>`).join("")}</div>`, `<span class="muted">Based on your goals, role and learning history</span>`)}
     <div class="sec-h"><h3>All learning</h3><span class="muted">${COURSES.length} results · Sorted by best match</span></div>
     ${chips([["all", "All"], ["program", "Programs"], ["masterclass", "Masterclasses"], ["course", "Self-paced"], ["online", "Online"], ["in-person", "In person"]])}
     <div class="grid">${COURSES.map(card).join("")}</div>
-    <div class="card ink"><span class="eb">For organisations</span><h3>Private programs for your team</h3><p class="muted">Any program can run privately for your company, portfolio or cohort, with your own schedule, content and reporting.</p><div class="acts">${go("edu/private", `${ic("building-2")}Private programs`, "b b-c")}</div></div>
+    <div class="grid2"><div class="card ink"><span class="eb">For educators</span><h3>Teach on the marketplace</h3><p class="muted">Create a program, masterclass or course, public or private. AI drafts the outline and listing; the team reviews it, then it goes live here.</p><div class="acts">${go("edu/teach", `${ic("plus")}Create or list a program`, "b b-c")}</div></div>
+    <div class="card ink"><span class="eb">For organisations</span><h3>Private programs for your team</h3><p class="muted">Any program can run privately for your company, portfolio or cohort, with your own schedule, content and reporting.</p><div class="acts">${go("edu/private", `${ic("building-2")}Private programs`, "b b-c")}</div></div></div>
     ${sample("Sample educators, courses and prices.")}` });
 
   GEN["edu-search"] = (form) => {
@@ -129,7 +130,7 @@
   GEN["b2b-brief"] = () => `<div class="ai-out"><b>${aiTag()} Draft brief</b><p><b>Goal:</b> 15 product and commercial staff can analyse product data, choose a pricing option and present a one-page recommendation.</p><p><b>Suggested format:</b> 4 × 2-hour sessions over 2 weeks, hybrid, with a final presentation to leadership.</p><p><b>Outcomes measured:</b> pre/post skills check, final presentation scored by the educator.</p><p><b>Best-matched educators:</b> Omar Khalil (pricing), Youssef Nabil (finance), Hana Saeed (product).</p><p class="muted">Indicative budget: $2,400–$3,600. Edit anything before sending.</p></div>`;
 
   /* ---------------- teach: educator studio */
-  P["edu/teach"] = () => ({ space: S, title: "Educator studio", icon: "presentation", sub: "Create programs and sessions, public or private, get them reviewed, sell them in the marketplace and run them in the classroom.", actions: `<button type="button" class="b b-c" data-tabgo-ext="create" onclick="document.querySelector('[data-tab=create]').click()">${ic("plus")}New program</button>`, html: `
+  P["edu/teach"] = () => ({ space: S, title: "Educator studio", icon: "presentation", back: true, sub: "Create programs and sessions, public or private, get them reviewed, sell them in the marketplace and run them in the classroom.", actions: `<button type="button" class="b b-c" data-tabgo-ext="create" onclick="document.querySelector('[data-tab=create]').click()">${ic("plus")}New program</button>`, html: `
     ${stats([["Learners", "46", "+12 this month"], ["Revenue", "$3,680", "+18%"], ["Rating", "4.8 ★"], ["Listing views", "1,920", "+31%"]])}
     <div class="tabset col">${tabs([["mine", "My programs"], ["create", "Create with AI"], ["acq", "Marketplace & sales"], ["rev", "Reviews"]])}
       ${pane("mine", `<div class="card">${table(["Program", "Type", "Status", "Learners", "Rating", ""], MYPROGS.map((p) => [`<b>${p.title}</b>`, p.type, `<span class="st ${stc[p.status]}">${p.status}</span>`, p.learners || "–", p.rating ? `${p.rating} ★` : "–", p.status === "Published" ? go("edu/manage/" + p.id, "Manage") : p.status === "Draft" ? `<button type="button" class="b" onclick="document.querySelector('[data-tab=create]').click()">Edit</button>` : `<span class="muted">Review in 2 days</span>`]))}</div>

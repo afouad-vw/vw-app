@@ -54,12 +54,13 @@
     </div>` });
   ["dina", "khaled", "adam"].forEach((k) => (GEN["intro-" + k] = () => `<div class="ai-out"><b>${aiTag()} Intro draft</b><p>Hi ${by(k).name.split(" ")[0]}, I'm Nour, founder of Rawaj Analytics: we help SMEs understand their cash from their invoices, in Arabic. ${k === "dina" ? "I saw Nile Bank's open-innovation call and think our data track fits well." : k === "khaled" ? "We're preparing a seed round and I'd value your view on our traction." : "We're planning to enter Saudi Arabia and would love to learn from your experience selling to SMEs there."} Would a 20-minute call next week work?</p><button type="button" class="b b-c" data-toast="Intro sent">${ic("send")}Send</button></div>`));
 
-  /* ---------------- space */
+  /* ---------------- space: one hub, four tabs */
+  const SP = {};
   const seatMap = () => {
     const taken = [2, 5, 6, 11, 13, 17, 20, 22, 25, 30];
     return `<div class="seats">${Array.from({ length: 32 }, (_, i) => `<button type="button" class="seat ${taken.includes(i + 1) ? "taken" : ""}" data-zone="${i < 16 ? "Quiet zone" : "Social zone"}">${i + 1}</button>`).join("")}</div><div class="legend"><span><i class="lg-a"></i>Available</span><span><i class="lg-t"></i>Taken</span><span><i class="lg-s"></i>Your pick</span></div>`;
   };
-  P["space/cowork"] = () => ({ space: S, title: "Coworking", icon: "armchair", sub: "Hot desks and dedicated desks in the hub, by the day or by the month.", html: `
+  SP.cowork = () => ({ space: S, title: "Coworking", icon: "armchair", sub: "Hot desks and dedicated desks in the hub, by the day or by the month.", html: `
     <div class="tabset col">${tabs([["book", "Book a seat"], ["plans", "Plans"]])}
       ${pane("book", `<div class="row2"><div class="col"><div class="card"><div class="sec-h"><h3>Floor 2 · Tomorrow</h3><span class="muted">22 of 32 seats open</span></div>
           <label class="lbl">Day</label>${pick(slots(5), 1)}
@@ -69,12 +70,12 @@
       ${pane("plans", `<div class="plans">${[["Day pass", "$15", "/day", "Hot desk, coffee, Wi-Fi", "cowork-day"], ["Flex 10", "$120", "/month", "10 days a month, any seat, 2 meeting-room hours", "cowork-flex"], ["Dedicated desk", "$220", "/month", "Your own desk, 24/7, locker, 5 meeting-room hours", "cowork-ded"]].map(([n, p, u, d, k], i) => `<div class="plan ${i === 1 ? "on" : ""}">${i === 1 ? `<span class="ribbon">Your plan</span>` : ""}<b>${n}</b><span class="pr">${p}<small>${u}</small></span><small>${d}</small><button type="button" class="b ${i === 1 ? "" : "b-c"}" ${i === 1 ? `data-toast="This is your current plan"` : `data-pay="${k}"`}>${i === 1 ? "Current plan" : "Choose"}</button></div>`).join("")}</div>`)}
     </div>` });
 
-  P["space/offices"] = () => ({ space: S, title: "Offices", icon: "door-open", sub: "Private offices for teams, monthly, with everything included.", html: `
+  SP.offices = () => ({ space: S, title: "Offices", icon: "door-open", sub: "Private offices for teams, monthly, with everything included.", html: `
     <div class="grid">${OFFICES.map((o) => cc({ img: o.img, bl: o.size, title: o.name, desc: o.feat, foot: `<b class="price">${money(o.price)}<small>/month</small></b><button type="button" class="b" data-toast="Viewing request sent. The hub team will confirm a time">Request viewing</button><button type="button" class="b b-c" data-pay="office-${o.id}">Reserve</button>` })).join("")}</div>
     <div class="card"><h3>Need something else?</h3><p class="muted">Larger teams, custom layouts or short-term project rooms.</p><button type="button" class="b" data-toast="Request sent to the hub team">${ic("send")}Talk to the hub team</button></div>${sample("Sample offices and prices.")}` });
 
   const hours = ["09", "10", "11", "12", "13", "14", "15", "16", "17", "18"];
-  P["space/rooms"] = () => ({ space: S, title: "Meeting rooms", icon: "presentation", sub: "Book by the hour. Members use plan credits first, then pay per hour.", html: `
+  SP.rooms = () => ({ space: S, title: "Meeting rooms", icon: "presentation", sub: "Book by the hour. Members use plan credits first, then pay per hour.", html: `
     <form class="aisearch" data-gen-submit><span class="ai-orb sm"></span><input value="A room for 6 tomorrow afternoon with a screen for a client demo" aria-label="Describe what you need">${genBtn("room-find", "Find a room", "#roomAi")}</form><div id="roomAi" hidden></div>
     <label class="lbl">Day</label>${pick(slots(5), 1)}
     <div class="col">${ROOMS.map((r, ri) => `<div class="card room"><div class="room-h"><img src="${A}${r.img}" alt=""><div><h4>${r.name}</h4><small>Up to ${r.cap} people · ${r.feat}</small></div><b class="price">${money(r.price)}<small>/hour</small></b></div>
@@ -82,8 +83,16 @@
     <div class="card sticky-bar"><span data-slotout class="muted">Pick one or more hours</span><span style="flex:1"></span><button type="button" class="b b-c b-lg" data-toast="Room booked. Calendar invite sent to you and your guests">${ic("calendar-check")}Book</button></div>` });
   GEN["room-find"] = () => `<div class="ai-out"><b>${aiTag()} Best option</b><p><b>Nile</b> · tomorrow 14:00–15:30 · seats 8 · screen and video kit · $38 (1 hour covered by your plan credits). I can also order coffee for 6 and add your guests to the invite.</p><div class="acts"><button type="button" class="b b-c" data-toast="Nile booked for 14:00–15:30, invite sent">${ic("check")}Book Nile</button><button type="button" class="b" data-toast="Coffee for 6 added">${ic("coffee")}Add coffee</button></div></div>`;
 
-  P["space/halls"] = () => ({ space: S, title: "Event halls", icon: "party-popper", sub: "Halls for launches, demo days, workshops and community nights, with production support.", html: `
+  SP.halls = () => ({ space: S, title: "Event halls", icon: "party-popper", sub: "Halls for launches, demo days, workshops and community nights, with production support.", html: `
     ${aiCard("Plan an event with AI", `<form class="f" data-gen-submit><label>Describe your event<textarea name="ev">A product launch for 120 people on a weekday evening, with a short stage talk, demo stations and dinner.</textarea></label><div class="acts">${genBtn("event-plan", "Plan it", "#evPlan")}</div></form><div id="evPlan" hidden></div>`)}
     <div class="grid">${HALLS.map((h) => cc({ img: h.img, bl: h.cap, title: h.name, desc: h.feat, foot: `<b class="price">From ${money(h.price)}<small>/evening</small></b><button type="button" class="b b-c" data-toast="Request sent. The events team will confirm availability and a quote">Request</button>` })).join("")}</div>${sample()}` });
   GEN["event-plan"] = () => `<div class="ai-out"><b>${aiTag()} Event plan</b><div class="kv"><div>Hall<b>Agora hall · banquet layout</b></div><div>Date options<b>Tue 19 Jan or Wed 20 Jan</b></div><div>Setup<b>Stage, 4 demo stations, 12 round tables</b></div><div>Estimated cost<b>$2,650 incl. dinner and AV</b></div></div><p><b>Run of show:</b> 18:30 doors · 19:15 talk · 19:35 demos · 20:15 dinner · 21:30 close.</p><p class="muted">Also available: a live stream with AI captions, and promotion to 2 matching communities.</p><button type="button" class="b b-c" data-toast="Request sent with your plan attached">${ic("send")}Send request</button></div>`;
+  const TABS = [["cowork", "Coworking", "armchair"], ["offices", "Offices", "door-open"], ["rooms", "Meeting rooms", "presentation"], ["halls", "Event halls", "party-popper"]];
+  P["space"] = (tab) => {
+    const on = TABS.some(([k]) => k === tab) ? tab : "cowork";
+    return { space: S, title: "The space", icon: "building-2", sub: "The hub: hot and dedicated desks, private offices, meeting rooms and event halls. Book, pay and manage it all here.", html: `
+      ${BL.stats([["Your plan", "Flex 10"], ["Flex days left", "6 of 10"], ["Room credits", "1h 30m"], ["Next booking", "Desk 14 · tomorrow"]])}
+      <div class="tabset col"><div class="tabs">${TABS.map(([k, l, i]) => `<button type="button" data-tab="${k}" ${k === on ? 'class="on"' : ""}>${l}</button>`).join("")}</div>
+      ${TABS.map(([k, l]) => { const m = SP[k](); return `<div data-pane="${k}" ${k === on ? 'class="on"' : ""}><p class="muted">${m.sub}</p>${m.html}</div>`; }).join("")}</div>` };
+  };
 })();
