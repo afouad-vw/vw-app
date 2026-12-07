@@ -123,6 +123,8 @@
     const t = e.target.closest("button, a");
     if (!t) return;
     if (t.matches("[data-ai-open]")) { BL.ai.open(); return; }
+    if (t.matches("[data-scansim]")) { BL.scanSim(t); return; }
+    if (t.matches("[data-scancam]")) { BL.scanCam(t); return; }
     if (t.matches("[data-ai-ask]")) { BL.ai.open(); BL.ai.ask(t.dataset.aiAsk); return; }
     if (t.matches("[data-go]")) { location.hash = "a=" + t.dataset.go; return; }
     if (t.matches("[data-edit]")) { openEditor(...t.dataset.edit.split("|")); return; }
@@ -144,6 +146,7 @@
     const f = e.target;
     if (f.id === "aiForm" || f.id === "siForm") return;
     e.preventDefault();
+    if (f.matches(".scan-manual")) { const i = f.querySelector("input"); if (i.value.trim()) BL.scanCode(f.closest(".scan"), i.value); i.value = ""; return; }
     if (f.matches("[data-gen-submit]")) { const b = $("[data-gen]", f); if (b) generate(b); return; }
     if (f.matches(".mini")) {
       const inp = $("input", f), v = inp.value.trim(); if (!v) return;
@@ -154,6 +157,11 @@
     if (f.classList.contains("f")) { f.outerHTML = BL.ok(f.dataset.okTitle || "Done", f.dataset.ok || "", `<button type="button" class="b" onclick="document.getElementById('drClose').click()">Close</button>`); icons(); }
   });
 
+  document.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.matches("[data-skillup]") && t.files.length) { BL.adm.addSkills(t.files, $(t.dataset.skillup)); t.value = ""; }
+    if (t.matches("[data-modelup]") && t.files[0]) { BL.adm.loadModels(t.files[0], t.closest(".mr")); t.value = ""; }
+  });
   icons();
   fromHash();
 })();

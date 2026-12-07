@@ -106,42 +106,106 @@
         <div class="card"><h3>Account</h3><div class="acts col-acts"><button type="button" class="b" data-toast="Password reset email sent (link valid 2 hours)">${ic("key-round")}Send password reset</button><button type="button" class="b danger" data-toast="Suspended and signed out everywhere">${ic("ban")}Suspend</button></div></div></aside></div>` };
   }
 
-  /* ---------------- AI agents */
+  /* ---------------- AI agents: member-facing and internal */
   const AG = [
-    ["concierge", "Concierge", "message-circle", "Members", "Answers questions, guides members, books and reminds", "Act", 342, 96, 0],
-    ["matching", "Matching", "shuffle", "Members, Support, Capital", "Connects people, mentors and investors, with reasons", "Act with approval", 48, 91, 12],
-    ["programops", "Program ops", "calendar-cog", "Education, Community", "Schedules, registers, reminds, tracks attendance, issues certificates", "Act", 520, 99, 0],
-    ["content", "Content", "clapperboard", "Media", "Turns sessions into clips, articles and newsletters", "Draft", 31, 88, 3],
-    ["insight", "Insight", "chart-line", "Leadership, Intelligence", "Cleans data, drafts reports, flags drops and anomalies", "Draft", 64, 94, 1],
-    ["operations", "Operations", "workflow", "Operating team", "Tasks, follow-ups, meeting notes and weekly summaries", "Act", 210, 97, 0],
-    ["finance", "Finance", "receipt", "Finance and admin", "Invoices, payment reminders, reconciliation and spend reports", "Act with approval", 88, 99, 2],
-    ["partner", "Partner", "handshake", "Partnerships", "Keeps the partner pipeline moving, prepares renewals and reports", "Draft", 19, 90, 0],
+    ["concierge", "Ask BLong (concierge)", "message-circle", "member", "All members", "Answers questions, finds things, books and enrols after the member confirms", "Act with approval", 2140, 96, 0],
+    ["matching", "Matching", "shuffle", "member", "Members, Support, Capital", "Suggests people, mentors, experts and investors to meet, with reasons", "Act with approval", 48, 91, 12],
+    ["tutor", "AI tutor", "graduation-cap", "member", "Learners", "Explains lessons, quizzes learners, gives feedback on assignments", "Act", 1310, 94, 0],
+    ["writer", "Writing assistant", "pen-line", "member", "Creators, members sharing news", "Outlines, improves, shortens and translates articles and news", "Draft", 286, 89, 0],
+    ["expertco", "Expert copilot", "contact", "member", "Experts and educators", "Session briefs, notes, action items and follow-up drafts", "Draft", 412, 93, 0],
+    ["communityai", "Community assistant", "users", "member", "Community owners and members", "Catch-ups on long threads, intros, post suggestions", "Draft", 530, 90, 0],
+    ["review", "Review", "inbox", "internal", "Approvals", "Pre-checks every submission for quality, accuracy, pricing and brand rules", "Suggest only", 94, 97, 0],
+    ["moderation", "Moderation", "shield-alert", "internal", "Community, live shows", "Holds risky posts and questions, hides scams, routes reports", "Act", 210, 95, 0],
+    ["news", "News pipeline", "newspaper", "internal", "Intelligence", "Reads 240+ sources daily and drafts stories for a person to check", "Draft", 42, 92, 2],
+    ["programops", "Program ops", "calendar-cog", "internal", "Education, Community", "Schedules, registers, reminds, tracks attendance, issues certificates", "Act", 520, 99, 0],
+    ["content", "Content", "clapperboard", "internal", "Media", "Turns sessions into clips, articles and newsletters", "Draft", 31, 88, 3],
+    ["insight", "Insight", "chart-line", "internal", "Leadership", "Cleans data, drafts reports, flags drops and anomalies", "Draft", 64, 94, 1],
+    ["operations", "Operations", "workflow", "internal", "Operating team", "Tasks, follow-ups, meeting notes and weekly summaries", "Act", 210, 97, 0],
+    ["finance", "Finance", "receipt", "internal", "Finance and admin", "Invoices, payment reminders, reconciliation and spend reports", "Act with approval", 88, 99, 2],
+    ["partner", "Partner", "handshake", "internal", "Partnerships", "Keeps the partner pipeline moving, prepares renewals and reports", "Draft", 19, 90, 0],
   ];
+  const card = ([k, n, i, g, who, d, auto, tasks, acc, wait]) => `<a class="agent" href="#a=agents/${k}"><div class="ag-h"><span class="ag-ic ${g}">${ic(i)}</span><div><b>${n}</b><small>${who}</small></div>${dot("#29be9c")}</div><p>${d}</p><div class="kv"><div>Tasks · week<b>${tasks.toLocaleString("en-US")}</b></div><div>Approval rate<b>${acc}%</b></div><div>Autonomy<b>${auto}</b></div><div>Waiting<b>${wait || "—"}</b></div></div></a>`;
   AP["agents"] = (id) => {
     if (id) return agent(AG.find((a) => a[0] === id) || AG[0]);
-    return { title: "AI agents", icon: "bot", sub: "Eight agents run the routine work so the team can stay small. Set what each may do on its own, review what it wants to do, and see how well it performs.", html: `
-      ${stats([["Tasks this week", "1,322"], ["Hours saved", "164", "this week"], ["Waiting for approval", "18"], ["Handed to a person", "3.1%"]])}
+    const mem = AG.filter((a) => a[3] === "member"), int = AG.filter((a) => a[3] === "internal");
+    return { title: "AI agents", icon: "bot", sub: "Member-facing agents serve members inside the app. Internal agents run the team's own automations. Each has its own routines, autonomy, skills and model routing.", actions: `<button type="button" class="b b-t" data-edit="Agent|">${ic("plus")}New agent</button>`, html: `
+      ${stats([["Member-facing agents", mem.length], ["Internal agents", int.length], ["Tasks this week", "6,004"], ["Hours saved", "164", "this week"], ["Waiting for approval", "20"]])}
       <div class="card"><div class="sec-h"><h3>Waiting for your approval</h3><span class="muted">Human in the loop</span></div><div class="list">
-        ${li("shuffle", "Matching · 12 introductions", "Founders ↔ mentors and investors · avg match 87%", `<span data-status></span><div class="acts">${go("agents/matching", "Review")}<button type="button" class="b b-t" data-decide="Approved">Approve all</button></div>`)}
-        ${li("receipt", "Finance · 2 payment reminders", "Nile Bank $18,000 · Delta Group $6,000", `<span data-status></span><div class="acts"><button type="button" class="b b-t" data-decide="Approved">Approve</button></div>`)}
-        ${li("clapperboard", "Content · 3 clips and 1 article", "From Open Floor · Show 02", `<span data-status></span><div class="acts"><button type="button" class="b" data-toast="Opens the drafts">Review</button><button type="button" class="b b-t" data-decide="Published">Publish</button></div>`)}
-        ${li("chart-line", "Insight · November board report draft", "8 pages", `<div class="acts">${go("governance", "Review")}</div>`)}</div></div>
-      <div class="agents">${AG.map(([k, n, i, who, d, auto, tasks, acc, wait]) => `<a class="agent" href="#a=agents/${k}"><div class="ag-h"><span class="ag-ic">${ic(i)}</span><div><b>${n}</b><small>${who}</small></div>${dot("#29be9c")}</div><p>${d}</p><div class="kv"><div>Tasks · week<b>${tasks}</b></div><div>Approval rate<b>${acc}%</b></div><div>Autonomy<b>${auto}</b></div><div>Waiting<b>${wait || "—"}</b></div></div></a>`).join("")}</div>` };
+        ${li("shuffle", "Matching · 12 introductions", "Member-facing · founders ↔ mentors and investors · avg match 87%", `<span data-status></span><div class="acts">${go("agents/matching", "Review")}<button type="button" class="b b-t" data-decide="Approved">Approve all</button></div>`)}
+        ${li("receipt", "Finance · 2 payment reminders", "Internal · Nile Bank $18,000 · Delta Group $6,000", `<span data-status></span><div class="acts"><button type="button" class="b b-t" data-decide="Approved">Approve</button></div>`)}
+        ${li("newspaper", "News pipeline · 2 stories", "Internal · confidence below 90%", `<span data-status></span><div class="acts">${go("intelligence", "Check")}</div>`)}
+        ${li("clapperboard", "Content · 3 clips and 1 article", "Internal · from Open Floor · Show 02", `<span data-status></span><div class="acts"><button type="button" class="b b-t" data-decide="Published">Publish</button></div>`)}</div></div>
+      <div class="tabset col">${tabs([["mem", `Member-facing agents (${mem.length})`], ["int", `Internal agents (${int.length})`]])}
+        ${pane("mem", `<p class="muted">Members talk to these inside the app. They act only within what each member is allowed to do, and ask the member to confirm before booking or paying.</p><div class="agents">${mem.map(card).join("")}</div>`, true)}
+        ${pane("int", `<p class="muted">These run the operating team's automations behind the scenes. Members never talk to them directly.</p><div class="agents">${int.map(card).join("")}</div>`)}
+      </div>` };
   };
-  function agent([k, n, i, who, d, auto, tasks, acc, wait]) {
-    return { title: `${n} agent`, icon: i, back: true, sub: d, actions: `<button type="button" class="b" data-toast="Agent paused. Its tasks go to the team">${ic("pause")}Pause</button>`, html: `
-      ${stats([["Tasks this week", tasks], ["Approval rate", acc + "%"], ["Avg time per task", "8 s"], ["Cost this month", "$" + Math.round(tasks * 0.9)]])}
-      <div class="tabset col">${tabs([["set", "Settings"], ["runs", "Recent runs"], ["eval", "Quality"]])}
-        ${pane("set", `<div class="card"><form class="f" data-ok-title="Saved" data-ok="Agent settings updated and logged.">
-          <label>Autonomy</label>${pick(["Suggest only", "Draft", "Act with approval", "Act on its own"], ["Suggest only", "Draft", "Act with approval", "Act"].indexOf(auto))}
-          <label>Instructions<textarea>Be warm, brief and clear. Use the member's language (Arabic or English). Never promise refunds or discounts; hand those to a person. Always explain why you suggest something.</textarea></label>
-          <label>Can use</label>${pick(["Member profiles", "Bookings", "Learning", "Payments", "Messages", "Calendar"], [0, 1, 2, 5], true)}
-          <div class="two"><label>Spending limit per action<input value="$0 (no payments)"></label><label>Hand to a person when<select><option>Unsure or a complaint</option><option>Any money involved</option><option>Always ask</option></select></label></div>
-          <button class="b b-t" type="submit">Save settings</button></form></div>`, true)}
-        ${pane("runs", `<div class="card">${table(["When", "Task", "Result", ""], [["09:41", "Introduce Nour Haddad to Salma Adel", `<span data-status>${st("Waiting", "a")}</span>`, `<div class="acts nowrap"><button type="button" class="b b-t" data-decide="Approved">Approve</button><button type="button" class="b" data-decide="Declined">Decline</button></div>`], ["09:38", "Introduce Adam Rahal to Khaled Aziz", st("Approved", "g"), ""], ["09:12", "Suggest 3 mentors to Mariam Ezz", st("Sent", "g"), ""], ["08:55", "Match investors to Nuqta deal room", st("Sent", "g"), ""]])}</div>`)}
-        ${pane("eval", `<div class="grid2"><div class="card"><h3>Approval rate by week</h3>${bars([86, 88, 90, 91, acc], ["W45", "W46", "W47", "W48", "W49"], "")}</div>${aiCard("Quality review", `<ul class="tips"><li>${ic("circle-check")} Members accepted 74% of suggested intros; 62% led to a meeting.</li><li>${ic("circle-alert")} Lower acceptance for investor intros at pre-seed (48%). Suggest raising the match threshold for that group.</li></ul>`)}</div>`)}
+
+  /* skills and model routing per agent */
+  const SKILLS = {
+    member: [["tone-and-voice.md", "Tone and voice", "How to sound: warm, brief, plain words; Arabic or English as the member writes", "v3", true], ["platform-guide.md", "Platform guide", "Every pillar, section and what members can do in each", "v7", true], ["booking-rules.md", "Booking and payments", "When to ask for confirmation; never move money without it", "v2", true], ["escalation.md", "When to hand to a person", "Complaints, refunds, safety, anything uncertain", "v4", true]],
+    internal: [["operating-manual.md", "Operating manual", "The ecosystem's SOPs this agent follows", "v5", true], ["decision-framework.md", "Decision framework", "How to weigh options and when to stop and ask", "v2", true], ["reporting-style.md", "Reporting style", "Conclusion first, numbers with sources, one chart", "v3", true]],
+  };
+  const SKILL_TEXT = `# Tone and voice\n\n## Always\n- Write the way the member writes: Arabic or English.\n- Short sentences. Plain words. One idea per message.\n- Say what you'll do, then do it after the member confirms.\n\n## Never\n- Promise refunds, discounts or outcomes.\n- Use the words "free" or "guaranteed".\n\n## Examples\n**Member:** I need a room tomorrow for 6.\n**You:** Nile seats 8 and is free 14:00–15:30. Book it?`;
+  const MODELS_TEXT = `# Model routing\n\n| Action | Model | Fallback | Max cost per run |\n|---|---|---|---|\n| Quick answers and navigation | claude-haiku-5-5 | claude-sonnet-5-5 | $0.002 |\n| Recommendations and matching | claude-sonnet-5-5 | claude-haiku-5-5 | $0.01 |\n| Long documents and reports | claude-opus-5-5 | claude-sonnet-5-5 | $0.15 |\n| Arabic writing and translation | claude-sonnet-5-5 | — | $0.02 |\n| Transcription | speech-to-text (provider default) | — | $0.006 / min |`;
+  const ROUTINES = {
+    member: [["Answer member questions", "When a member asks", "Live", true], ["Booking reminders", "24 hours and 1 hour before", "Today 08:00", true], ["Weekly brief for each member", "Sundays 07:00", "6 Dec", true]],
+    internal: [["Main run", "Daily 05:00 Cairo", "Today 05:00", true], ["Weekly summary to the team", "Sundays 08:00", "6 Dec", true], ["On new item in its queue", "When triggered", "09:41", true]],
+  };
+  const parseModels = (text) => {
+    const rows = [];
+    text.split(/\r?\n/).forEach((l) => {
+      const t = l.trim(); if (!t || /^#/.test(t) || /^\|?\s*-{2,}/.test(t)) return;
+      if (t.startsWith("|")) { const c = t.split("|").map((x) => x.trim()).filter(Boolean); if (c.length >= 2 && !/^action$/i.test(c[0])) rows.push(c); return; }
+      const m = t.match(/^[-*]?\s*([^:=→]+?)\s*(?::|=|→|->)\s*(.+)$/); if (m) rows.push([m[1], m[2]]);
+    });
+    return rows;
+  };
+  const modelTable = (rows) => rows.length ? table(["Action", "Model", "Fallback", "Max cost"], rows.map((r) => [r[0], `<code>${esc(r[1] || "")}</code>`, r[2] ? `<code>${esc(r[2])}</code>` : "—", esc(r[3] || "—")])) : `<p class="muted">No routes found. Use a table (Action | Model | Fallback) or lines like “Quick answers: model-name”.</p>`;
+  const skillRow = ([f, n, d, v, on], body = SKILL_TEXT) => `<details class="skill"><summary><span class="sk-ic">${ic("file-text")}</span><span class="sk-t"><b>${esc(n)}</b><small>${esc(f)} · ${v} · ${esc(d)}</small></span><span class="st ${on ? "g" : ""}">${on ? "Active" : "Off"}</span></summary><pre>${esc(body)}</pre><div class="acts"><button type="button" class="b" data-toast="Skill turned off for this agent">${ic("power")}Turn off</button><button type="button" class="b" data-toast="Opens the editor">${ic("pencil")}Edit</button><button type="button" class="b" data-toast="Previous version restored">${ic("history")}Versions</button><button type="button" class="b danger" data-toast="Skill removed">${ic("trash-2")}Remove</button></div></details>`;
+  BL.adm.addSkills = (files, list) => {
+    Array.from(files).forEach((file) => {
+      const r = new FileReader();
+      r.onload = () => {
+        const text = String(r.result || ""), h = (text.match(/^#\s+(.+)$/m) || [])[1] || file.name.replace(/\.(md|markdown|txt)$/i, "");
+        const para = (text.replace(/^#.*$/gm, "").trim().split(/\n\s*\n/)[0] || "Uploaded skill").replace(/\s+/g, " ").slice(0, 90);
+        list.insertAdjacentHTML("afterbegin", skillRow([file.name, h, para, "v1 · just now", true], text.slice(0, 4000)));
+        list.firstElementChild.open = true; BL.icons(); BL.toast(`Added “${h}”. The agent uses it from its next run.`);
+      };
+      r.readAsText(file);
+    });
+  };
+  BL.adm.loadModels = (file, host) => {
+    const r = new FileReader();
+    r.onload = () => { const rows = parseModels(String(r.result || "")); host.querySelector(".mr-file").textContent = `${file.name} · ${rows.length} routes · uploaded just now`; host.querySelector(".mr-table").innerHTML = modelTable(rows); host.querySelector(".mr-check").innerHTML = rows.length ? `<div class="ai-out"><b>${aiTag()} Checked</b><ul><li>${ic("circle-check")} ${rows.length} actions routed.</li><li>${ic(rows.every((x) => x[2]) ? "circle-check" : "circle-alert")} ${rows.every((x) => x[2]) ? "Every route has a fallback." : "Some routes have no fallback; the default model will be used if the main one is unavailable."}</li></ul></div>` : ""; BL.icons(); BL.toast("Model routing updated"); };
+    r.readAsText(file);
+  };
+  function agent([k, n, i, g, who, d, auto, tasks, acc, wait]) {
+    const R = ROUTINES[g];
+    return { title: `${n} agent`, icon: i, back: true, sub: `${g === "member" ? "Member-facing" : "Internal"} · ${who} · ${d}`, actions: `<button type="button" class="b" data-toast="Agent paused. Its tasks go to the team">${ic("pause")}Pause</button><button type="button" class="b" data-toast="Test chat opened with this agent's current settings">${ic("flask-conical")}Test</button>`, html: `
+      ${stats([["Tasks this week", tasks.toLocaleString("en-US")], ["Approval rate", acc + "%"], ["Avg time per task", "8 s"], ["Model cost this month", "$" + Math.round(tasks * 0.06)]])}
+      <div class="tabset col">${tabs([["cfg", "Configuration"], ["skills", "Skills and frameworks"], ["models", "Model routing"], ["runs", "Recent runs"], ["eval", "Quality"]])}
+        ${pane("cfg", `<div class="grid2"><div class="card"><h3>Autonomy</h3>${pick(["Suggest only", "Draft", "Act with approval", "Act on its own"], ["Suggest only", "Draft", "Act with approval", "Act"].indexOf(auto))}
+            <p class="muted">${g === "member" ? "Members always confirm bookings and payments, whatever the level." : "Actions involving money always need a person's approval."}</p>
+            <div class="two-c"><label class="lbl">Spending limit per action<input class="srch" value="${g === "member" ? "Member confirms" : "$0 · approval needed"}"></label><label class="lbl">Hand to a person when<select class="srch"><option>Unsure, a complaint or safety</option><option>Any money involved</option><option>Always ask</option></select></label></div></div>
+          <div class="card"><h3>Can use</h3>${pick(g === "member" ? ["Member's own profile", "Catalogue and listings", "Bookings", "Learning", "Messages", "Calendar"] : ["All members (read)", "Finance", "Bookings", "Content library", "Email and WhatsApp", "Team tasks"], [0, 1, 2, 4], true)}<p class="muted">Data access is the minimum each task needs. Every action is in the audit log.</p></div></div>
+        <div class="card"><div class="sec-h"><h3>Routines</h3><button type="button" class="b" data-edit="Routine|">${ic("plus")}Add routine</button></div>${table(["Routine", "Schedule or trigger", "Last run", ""], R.map(([r, sc, last, on]) => [`<b>${r}</b>`, sc, last, `<button type="button" class="b ${on ? "done" : ""}" data-toggle="Off|On">${on ? "On" : "Off"}</button>`]))}</div>
+        <div class="card"><h3>Instructions</h3><textarea class="ta">${g === "member" ? "Help members get value from every pillar. Be warm, brief and clear. Explain why you suggest something. Ask before booking, enrolling or paying." : "Run the routine reliably, report what you did, and stop to ask when something is unusual or involves money."}</textarea><div class="acts"><button type="button" class="b b-t" data-toast="Configuration saved and logged">${ic("save")}Save configuration</button></div></div>`, true)}
+        ${pane("skills", `<div class="card"><div class="sec-h"><h3>Skills and frameworks</h3><span class="muted">Markdown files that tell the agent how to act and think</span></div>
+          <label class="upl">${ic("upload")}<span><b>Upload .md files</b><small>Drop or choose one or more. Each becomes a skill the agent reads before acting.</small></span><input type="file" accept=".md,.markdown,.txt,text/markdown" multiple data-skillup="#skills-${k}"></label>
+          <div class="skills" id="skills-${k}">${SKILLS[g].map((x) => skillRow(x)).join("")}</div>
+          ${genBtn("skill-check", "Check skills for conflicts", "#skc")}<div id="skc" hidden></div></div>
+          <div class="card"><h3>Shared with all ${g === "member" ? "member-facing" : "internal"} agents</h3>${li("library", "brand-rules.md", "Words to avoid, how to write prices and dates (TBA when unknown)", st("Inherited"))}${li("library", "privacy-and-data.md", "What data may be used and shown, and to whom", st("Inherited"))}</div>`)}
+        ${pane("models", `<div class="card mr"><div class="sec-h"><h3>Model routing</h3><span class="muted mr-file">models.md · 5 routes · updated 2 Dec</span></div><p class="muted">One file tells the agent which model to use for which action, with a fallback and a cost limit. Upload a new file to replace it.</p>
+          <label class="upl">${ic("upload")}<span><b>Upload a routing file</b><small>.md (table or “Action: model” lines), .yaml or .json</small></span><input type="file" accept=".md,.markdown,.txt,.yaml,.yml,.json" data-modelup></label>
+          <div class="mr-table">${modelTable(parseModels(MODELS_TEXT))}</div><div class="mr-check"></div>
+          <details class="skill"><summary><span class="sk-ic">${ic("file-code")}</span><span class="sk-t"><b>View current file</b><small>models.md</small></span></summary><pre>${esc(MODELS_TEXT)}</pre></details>
+          <div class="two-c"><label class="lbl">Default model when no route matches<select class="srch"><option>claude-sonnet-5-5</option><option>claude-haiku-5-5</option><option>claude-opus-5-5</option></select></label><label class="lbl">Monthly budget for this agent<input class="srch" value="$${Math.max(50, Math.round(tasks * 0.08))}"></label></div></div>`)}
+        ${pane("runs", `<div class="card">${table(["When", "Task", "Skill used", "Model", "Result", ""], [["09:41", "Introduce Nour Haddad to Salma Adel", "matching-framework.md", "claude-sonnet-5-5", `<span data-status>${st("Waiting", "a")}</span>`, `<div class="acts nowrap"><button type="button" class="b b-t" data-decide="Approved">Approve</button><button type="button" class="b" data-decide="Declined">Decline</button></div>`], ["09:38", "Answer: “Is TVAC right for me?”", "platform-guide.md", "claude-haiku-5-5", st("Done", "g"), ""], ["09:12", "Weekly brief for 1,284 members", "tone-and-voice.md", "claude-sonnet-5-5", st("Sent", "g"), ""], ["08:55", "Hand-off: refund request", "escalation.md", "claude-haiku-5-5", st("To a person", "a"), ""]])}</div>`)}
+        ${pane("eval", `<div class="grid2"><div class="card"><h3>Approval rate by week</h3>${bars([86, 88, 90, 91, acc], ["W45", "W46", "W47", "W48", "W49"], "")}</div>${aiCard("Quality review", `<ul class="tips"><li>${ic("circle-check")} 92% of answers rated helpful by members.</li><li>${ic("circle-alert")} 6 answers this week contradicted the booking rules skill; the skill's wording on cancellations is ambiguous.</li><li>${ic("lightbulb")} Routing long reports to the larger model raised ratings by 0.4 at +$11/month.</li></ul>`)}</div>`)}
       </div>` };
   }
+  GEN["skill-check"] = () => `<div class="ai-out"><b>${aiTag()} Skills check</b><ul><li>${ic("circle-check")} No contradictions between the agent's skills and the shared brand rules.</li><li>${ic("circle-alert")} “booking-rules.md” says cancellations are allowed “up to a day before”; the platform setting is 24 hours. Suggest matching the wording.</li><li>${ic("lightbulb")} Add an example in Arabic to “tone-and-voice.md”: answers in Arabic score lower on tone.</li></ul></div>`;
 
   /* ---------------- analytics */
   AP["analytics"] = () => ({ title: "Analytics", icon: "chart-line", sub: "Ask questions in plain words, or use the ready-made views. Every number links back to its source.", html: `

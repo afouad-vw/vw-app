@@ -356,3 +356,35 @@ body.ai-on .preview-badge { display: none; }
 body.ai-on .to-admin, .app.open ~ .to-admin { opacity: 0; pointer-events: none; }
 .adm .to-admin { left: auto; right: 190px; }
 @media (max-width: 899px) { .to-admin { bottom: 12px; height: 26px; } .adm .to-admin { right: 12px; } }
+
+/* QR check-in scanner */
+.scan { display: flex; flex-direction: column; gap: 10px; }
+.scan-view { position: relative; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: radial-gradient(circle at 50% 45%, #13272a, #070e10); border: 1px solid var(--line); }
+.scan-view video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.scan.live video { opacity: 1; }
+.scan-frame { position: absolute; inset: 16% 22%; }
+.scan-frame i { position: absolute; width: 28px; height: 28px; border: 3px solid var(--t); }
+.scan-frame i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; border-radius: 10px 0 0 0; }
+.scan-frame i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; border-radius: 0 10px 0 0; }
+.scan-frame i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; border-radius: 0 0 0 10px; }
+.scan-frame i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; border-radius: 0 0 10px 0; }
+.scan-line { position: absolute; left: 6%; right: 6%; height: 2px; top: 50%; background: var(--t); box-shadow: 0 0 14px var(--t); opacity: 0; }
+.scan.live .scan-line, .scan.scanning .scan-line { opacity: 1; animation: sweep 1.6s ease-in-out infinite alternate; }
+@keyframes sweep { from { top: 6%; } to { top: 94%; } }
+.scan-idle { position: absolute; inset: auto 0 10px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; font-size: 12.5px; color: var(--soft); }
+.scan-idle svg.lucide { display: none; }
+.scan-idle b { color: #fff; font-size: 13px; }
+.scan.live .scan-idle { display: none; }
+.scan-ctl { display: flex; gap: 8px; flex-wrap: wrap; } .scan-ctl .b { flex: 1; justify-content: center; }
+.scan-manual { display: flex; gap: 8px; }
+.scan-manual input { flex: 1; min-width: 0; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: rgba(0,0,0,.25); color: var(--mint); padding: 0 12px; font: inherit; outline: none; text-transform: uppercase; }
+.scan-card { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 14px; animation: genin .3s ease both; }
+.scan-card svg.lucide { width: 30px; height: 30px; flex: none; }
+.scan-card b { display: block; font-size: 15px; } .scan-card small { color: var(--soft); }
+.scan-card.ok { background: rgba(41,190,156,.14); border: 1px solid rgba(41,190,156,.6); } .scan-card.ok svg { color: #6ee7c7; }
+.scan-card.warn { background: rgba(227,155,45,.14); border: 1px solid rgba(227,155,45,.6); } .scan-card.warn svg { color: #f2b65a; }
+.scan-card.bad { background: rgba(229,72,77,.14); border: 1px solid rgba(229,72,77,.6); } .scan-card.bad svg { color: #f8a5a7; }
+.scan-bar { background: var(--t); }
+.scan-log { max-height: 220px; overflow-y: auto; }
+.ck { align-items: start; }
+.li .tx b .st, .li .tx b .match, .li .tx span .ai-tag { display: inline-flex; width: auto; vertical-align: middle; margin-left: 6px; }

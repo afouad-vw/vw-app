@@ -283,6 +283,8 @@
     const t = e.target.closest("button, a");
     if (!t) return;
     if (t.matches("[data-ai-open]")) { e.preventDefault(); BL.ai.open(); return; }
+    if (t.matches("[data-scansim]")) { BL.scanSim(t); return; }
+    if (t.matches("[data-scancam]")) { BL.scanCam(t); return; }
     if (t.matches("[data-ai-ask]")) { e.preventDefault(); BL.ai.open(); BL.ai.ask(t.dataset.aiAsk); return; }
     if (t.matches("[data-go]")) { e.preventDefault(); if (t.closest("#ai") && innerWidth < 900) BL.ai.close(); location.hash = "p=" + t.dataset.go; return; }
     if (t.matches("[data-slide]")) { e.preventDefault(); if (app.classList.contains("open")) closePanel(); goSlide(idx(t.dataset.slide)); return; }
@@ -358,6 +360,7 @@
     const f = e.target;
     if (f.id === "aiForm") return;
     e.preventDefault();
+    if (f.matches(".scan-manual")) { const i = f.querySelector("input"); if (i.value.trim()) BL.scanCode(f.closest(".scan"), i.value); i.value = ""; return; }
     if (f.matches("[data-gen-submit]")) { const b = $("[data-gen]", f); if (b) generate(b); return; }
     if (f.matches(".mini")) {
       const inp = $("input", f), v = inp.value.trim(); if (!v) return;

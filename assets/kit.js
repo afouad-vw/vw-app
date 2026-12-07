@@ -108,6 +108,54 @@ window.BL = (() => {
   ROOMS.forEach((r) => (ITEMS["room-" + r.id] = { space: "community", name: `${r.name} meeting room · 1 hour`, sub: `Up to ${r.cap} people`, price: r.price, back: "space/rooms" }));
   OFFICES.forEach((o) => (ITEMS["office-" + o.id] = { space: "community", name: o.name + " · first month", sub: o.size, price: o.price, back: "space/offices" }));
 
+
+  /* ---------------- QR check-in scanner (shared by the member app and admin) */
+  const GUESTS = [["BLT-1001", "Mariam Ezz", "Greenloop", "General"], ["BLT-1002", "Adam Rahal", "Nuqta Logistics", "General"], ["BLT-1003", "Khaled Aziz", "Angel investor", "VIP"], ["BLT-1004", "Dina Farouk", "Nile Bank", "Sponsor"], ["BLT-1005", "Salma Adel", "Fundraising advisor", "Speaker"], ["BLT-1006", "Lara Saad", "Tasty Box", "General"], ["BLT-1007", "Rana Odeh", "Product lead", "General"], ["BLT-1008", "Youssef Nabil", "Fractional CFO", "General"]];
+  const scanState = {};
+  const scanner = (id, { total = 60, checked = 21 } = {}) => {
+    scanState[id] = { total, checked, used: new Set(["BLT-1001"]), i: 0 };
+    return `<div class="scan" id="${id}"><div class="scan-view"><video playsinline muted></video><div class="scan-frame"><i></i><i></i><i></i><i></i><span class="scan-line"></span></div><div class="scan-idle">${ic("scan-qr-code")}<b>Point the camera at a ticket QR code</b><small>Works offline for 2 hours if the connection drops</small></div></div>
+      <div class="scan-ctl"><button type="button" class="b b-c b-lg" data-scancam>${ic("camera")}Start camera</button><button type="button" class="b b-lg" data-scansim>${ic("scan-line")}Simulate a scan</button></div>
+      <form class="scan-manual"><input placeholder="Or type the ticket code, e.g. BLT-1004" aria-label="Ticket code"><button class="b" type="submit">Check in</button></form>
+      <div class="scan-res" aria-live="polite"></div>
+      <div class="sec-h"><b>Checked in <span class="scan-n">${checked}</span> of ${total}</b><span class="muted">Last scans</span></div><div class="bar"><i class="scan-bar" style="width:${Math.round((checked / total) * 100)}%"></i></div><div class="list scan-log"></div></div>`;
+  };
+  function scanCode(host, raw) {
+    const s = scanState[host.id], code = String(raw).trim().toUpperCase();
+    const g = GUESTS.find((x) => x[0] === code) || (/^BLT-\d{4}$/.test(code) ? [code, "Guest " + code.slice(-3), "Walk-in ticket", "General"] : null);
+    let cls, title, sub;
+    if (!g) { cls = "bad"; title = "Not a valid ticket"; sub = `Code “${esc(code)}” isn't for this show.`; }
+    else if (s.used.has(g[0])) { cls = "warn"; title = `${g[1]} · already checked in`; sub = `${g[3]} ticket · scanned earlier today`; }
+    else { s.used.add(g[0]); s.checked++; cls = "ok"; title = `Welcome, ${g[1]}`; sub = `${g[3]} ticket · ${g[2]}${g[3] !== "General" ? " · notify host" : ""}`; }
+    host.querySelector(".scan-res").innerHTML = `<div class="scan-card ${cls}">${ic(cls === "ok" ? "circle-check" : cls === "warn" ? "triangle-alert" : "circle-x")}<span><b>${title}</b><small>${sub}</small></span></div>`;
+    host.querySelector(".scan-n").textContent = s.checked;
+    host.querySelector(".scan-bar").style.width = Math.min(100, Math.round((s.checked / s.total) * 100)) + "%";
+    if (g) host.querySelector(".scan-log").insertAdjacentHTML("afterbegin", `<div class="li"><span class="ic">${ic(cls === "ok" ? "user-check" : "user")}</span><span class="tx"><b>${g[1]}</b><span>${g[0]} · ${g[3]} · ${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span></span>${cls === "ok" ? '<span class="st g">In</span>' : '<span class="st a">Repeat</span>'}</div>`);
+    BL.icons?.(); if (navigator.vibrate) try { navigator.vibrate(cls === "ok" ? 60 : [40, 60, 40]); } catch (e) {}
+  }
+  function scanSim(btn) {
+    const host = btn.closest(".scan"), s = scanState[host.id], seq = ["BLT-1003", "BLT-1004", "BLT-1001", "BLT-1006", "XYZ-77", "BLT-1007", "BLT-1008", "BLT-1002"];
+    host.classList.add("scanning"); setTimeout(() => { host.classList.remove("scanning"); scanCode(host, seq[s.i++ % seq.length]); }, 700);
+  }
+  async function scanCam(btn) {
+    const host = btn.closest(".scan"), video = host.querySelector("video");
+    if (host._stream) { host._stream.getTracks().forEach((t) => t.stop()); host._stream = null; host.classList.remove("live"); btn.innerHTML = `${ic("camera")}Start camera`; BL.icons?.(); return; }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+      host._stream = stream; video.srcObject = stream; await video.play(); host.classList.add("live"); btn.innerHTML = `${ic("camera-off")}Stop camera`; BL.icons?.();
+      let detect;
+      if ("BarcodeDetector" in window) { const bd = new BarcodeDetector({ formats: ["qr_code"] }); detect = async () => (await bd.detect(video))[0]?.rawValue; }
+      else {
+        if (!window.jsQR) await new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js"; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+        const cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
+        detect = async () => { if (!video.videoWidth) return; cv.width = video.videoWidth; cv.height = video.videoHeight; cx.drawImage(video, 0, 0); const d = cx.getImageData(0, 0, cv.width, cv.height); return window.jsQR(d.data, d.width, d.height)?.data; };
+      }
+      let last = "", lastT = 0;
+      const loop = async () => { if (!host._stream) return; try { const code = await detect(); if (code && (code !== last || Date.now() - lastT > 3000)) { last = code; lastT = Date.now(); scanCode(host, code); } } catch (e) {} setTimeout(loop, 250); };
+      loop();
+    } catch (e) { BL.toast?.("The camera isn't available here. Use “Simulate a scan” or type the code."); }
+  }
+
   /* ---------------- builders */
   const ic = (n) => `<i data-lucide="${n}"></i>`;
   const esc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[m]);
@@ -142,6 +190,6 @@ window.BL = (() => {
   const sample = (t = "Sample content.") => `<p class="sample">${t}</p>`;
 
   return { A, C, T, NAMES, ME, PEOPLE, VW, by, COURSES, NEWS, REPORTS, SHOWS, ARTICLES, COMMUNITIES, DISCUSSIONS, ROOMS, HALLS, OFFICES, ITEMS,
-    ic, esc, go, money, stars, av, ini, cc, li, steps, okForm, aiTag, aiCard, genBtn, tabs, pane, chips, stats, bars, spark, prog, table, ok, slots, pick, sample,
+    GUESTS, scanner, scanCode, scanSim, scanCam, ic, esc, go, money, stars, av, ini, cc, li, steps, okForm, aiTag, aiCard, genBtn, tabs, pane, chips, stats, bars, spark, prog, table, ok, slots, pick, sample,
     P: {}, AP: {}, GEN: {}, BOT: {} };
 })();
